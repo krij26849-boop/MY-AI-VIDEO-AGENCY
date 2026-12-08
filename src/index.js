@@ -66,19 +66,29 @@ export default {
           reply = "🎬 आपका AI Video Agency Bot चालू है! जल्द ही वीडियो बनाने की सुविधाएँ जुड़ेंगी।";
         }
 
-        await fetch(
-          `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              chat_id: chatId,
-              text: reply
-            })
-          }
-        );
+       
+const telegramResponse = await fetch(
+  `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: reply
+    })
+  }
+);
+
+const telegramResult = await telegramResponse.text();
+
+console.log(
+  "Telegram API Status:",
+  telegramResponse.status,
+  telegramResult
+);
+
       }
 
       return Response.json({ ok: true });
