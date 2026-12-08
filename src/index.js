@@ -3,7 +3,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/") {
+    // Dashboard
+    if (request.method === "GET" && url.pathname === "/") {
       return new Response(`
         <!DOCTYPE html>
         <html lang="hi">
@@ -23,15 +24,6 @@ export default {
               margin:12px 0;
               border-radius:12px;
             }
-            button {
-              background:#16a34a;
-              color:white;
-              padding:15px;
-              border:0;
-              border-radius:10px;
-              width:100%;
-              font-size:17px;
-            }
           </style>
         </head>
         <body>
@@ -40,23 +32,56 @@ export default {
           <div class="card">📹 Daily Target: 3 Videos</div>
           <div class="card">⏱️ Video Length: 45 Seconds</div>
           <div class="card">🎨 Style: 2D Funny Cartoon</div>
-          <div class="card">🤖 AI Agents: Ready for setup</div>
-          <button onclick="alert('Agency dashboard is running!')">
-            Start Agency
-          </button>
+          <div class="card">🤖 Telegram Bot: Connected in setup</div>
           <p>Video publishing requires your approval.</p>
         </body>
         </html>
       `, {
-        headers: { "Content-Type": "text/html; charset=UTF-8" }
+        headers: {
+          "Content-Type": "text/html; charset=UTF-8"
+        }
       });
     }
 
+    // Health check
     if (url.pathname === "/health") {
       return Response.json({
         status: "online",
         agency: "My AI Video Agency"
       });
+    }
+
+    // Telegram webhook
+    if (request.method === "POST" &&
+        url.pathname === "/telegram-webhook") {
+
+      const update = await request.json();
+      const message = update.message;
+
+      if (message?.text && message.chat?.id) {
+        const chatId = message.chat.id;
+        let reply = "नमस्ते! My AI Video Agency में आपका स्वागत है।";
+
+        if (message.text === "/start") {
+          reply = "🎬 आपका AI Video Agency Bot चालू है! जल्द ही वीडियो बनाने की सुविधाएँ जुड़ेंगी।";
+        }
+
+        await fetch(
+          `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: reply
+            })
+          }
+        );
+      }
+
+      return Response.json({ ok: true });
     }
 
     return Response.json({ error: "Not found" }, { status: 404 });
